@@ -12,6 +12,7 @@ from selection.workload import Workload
 
 # The maximum width of index candidates and the number of applicable indexes
 #   per query can be specified
+# 可以指定索引候选的最大宽度和每个查询适用的索引数量
 DEFAULT_PARAMETERS = {
     "max_index_width": 1,
     "max_indexes_per_query": 1,
@@ -22,6 +23,27 @@ DEFAULT_PARAMETERS = {
 
 
 class CoPhyInputGeneration(SelectionAlgorithm):
+    """
+    CoPhy Input Generation Algorithm.
+    
+    This algorithm generates input data for the CoPhy (Cost-Model-based Physical Design) tool.
+    It enumerates index combinations (either fully or query-based) and calculates their costs 
+    using the "what-if" optimizer, then outputs the results in JSON and AMPL formats.
+
+    Algorithm Flowchart:
+    ```mermaid
+    graph TD
+        A[Start] --> B[Initialize Query Costs without Indexes];
+        B --> C{Enumeration Type?};
+        C -- Full --> D[Generate All Index Combinations];
+        C -- Query-based --> E[Generate Index Combinations per Query];
+        D --> F[Evaluate Combinations and Store Useful Ones];
+        E --> F;
+        F --> G[Construct CoPhy Data Structures];
+        G --> H[Output Results to JSON/AMPL];
+        H --> I[End];
+    ```
+    """
     def __init__(self, database_connector, parameters=None):
         if parameters is None:
             parameters = {}
@@ -31,18 +53,29 @@ class CoPhyInputGeneration(SelectionAlgorithm):
         self.query_costs_without_indexes = {}
 
     def init_query_costs_without_indexes(self, workload):
+        """
+        Calculates and stores the cost of each query without any indexes.
+        计算并存储每个没有任何索引的查询的成本。
+        """
         for query in workload.queries:
             self.query_costs_without_indexes[query] = self.cost_evaluation.calculate_cost(
                 Workload([query]), set()
             )
 
     def full_enumeration(self, workload):
+        """
+        Enumerates all possible index combinations for the entire workload.
+        枚举整个工作负载的所有可能索引组合。
+        """
         logging.info("Full enumeration of index combinations")
         # generate all indexes and combinations based on all accessed attributes
+        # 根据所有访问的属性生成所有索引和组合
 
         accessed_columns_per_table = {}
         # Identify accessed columns per table (over all included queries),
         #   which are used to generate wider (multi-attribute) indexes next
+        # 识别每个表访问的列（在所有包含的查询中），
+        # 接下来用于生成更宽（多属性）的索引
         for query in workload.queries:
             for column in query.columns:
                 if column.table not in accessed_columns_per_table:
@@ -51,6 +84,7 @@ class CoPhyInputGeneration(SelectionAlgorithm):
 
         candidate_indexes = set()
         # Generate wider indexes per table
+        # 为每个表生成更宽的索引
         for number_of_index_columns in range(1, self.parameters["max_index_width"] + 1):
             for table in accessed_columns_per_table:
                 for index_columns in itertools.permutations(
@@ -60,6 +94,8 @@ class CoPhyInputGeneration(SelectionAlgorithm):
 
         # stores indexes that have a benefit in any combination
         #   (to prune indexes with no benefit)
+        # 存储在任何组合中都有益处的索引
+        # （以修剪没有益处的索引）
         useful_indexes: Set[Index] = set()
         query_costs_for_index_combination = {}
 
@@ -89,6 +125,7 @@ class CoPhyInputGeneration(SelectionAlgorithm):
                         Workload([query]), set(index_combination), store_size=True
                     )
                     # test if query_cost is lower than default cost
+                    # 测试查询成本是否低于默认成本
                     if query_cost < self.query_costs_without_indexes[query]:
                         is_useful_combination = True
                         costs_per_query[query] = query_cost
@@ -101,15 +138,23 @@ class CoPhyInputGeneration(SelectionAlgorithm):
         return useful_indexes, query_costs_for_index_combination
 
     def query_based_enumeration(self, workload):
+        """
+        Enumerates index combinations relevant to each query individually.
+        单独枚举与每个查询相关的索引组合。
+        """
         logging.info("Query-based enumeration of index combinations")
         # generate all indexes and combinations based on their appearance in queries
+        # 根据索引在查询中的出现情况生成所有索引和组合
 
         index_combinations_for_workload = set()
         # Iterate over queries and build relevant index combinations
+        # 遍历查询并构建相关的索引组合
         for query in workload.queries:
             accessed_columns_per_table = {}
             # Identify accessed columns per table for a single query,
             #   which are used to generate wider (multi-attribute) indexes next
+            # 识别单个查询每个表访问的列，
+            # 接下来用于生成更宽（多属性）的索引
             for column in query.columns:
                 if column.table not in accessed_columns_per_table:
                     accessed_columns_per_table[column.table] = set()
@@ -117,6 +162,7 @@ class CoPhyInputGeneration(SelectionAlgorithm):
 
             indexes_for_query = set()
             # Add single and multi-attribute indexes for the query
+            # 为查询添加单属性和多属性索引
             for table in accessed_columns_per_table:
                 for index_width in range(1, self.parameters["max_index_width"] + 1):
                     for column_permutation in itertools.permutations(
@@ -125,6 +171,7 @@ class CoPhyInputGeneration(SelectionAlgorithm):
                         indexes_for_query.add(Index(list(column_permutation)))
 
             # Build index combinations based on added indexes
+            # 基于添加的索引构建索引组合
             for number_of_indexes_per_query in range(
                 1, self.parameters["max_indexes_per_query"] + 1
             ):
@@ -135,6 +182,8 @@ class CoPhyInputGeneration(SelectionAlgorithm):
 
         # stores indexes that have a benefit in any combination
         #   (to prune indexes with no benefit)
+        # 存储在任何组合中都有益处的索引
+        # （以修剪没有益处的索引）
         useful_indexes: Set[Index] = set()
         query_costs_for_index_combination = {}
         number_of_index_combinations = len(index_combinations_for_workload)
@@ -151,6 +200,7 @@ class CoPhyInputGeneration(SelectionAlgorithm):
                     Workload([query]), set(index_combination), store_size=True
                 )
                 # test if query_cost is lower than default cost
+                # 测试查询成本是否低于默认成本
                 if query_cost < self.query_costs_without_indexes[query]:
                     is_useful_combination = True
                     costs_per_query[query] = query_cost
@@ -163,6 +213,10 @@ class CoPhyInputGeneration(SelectionAlgorithm):
         return useful_indexes, query_costs_for_index_combination
 
     def _calculate_best_indexes(self, workload: Workload) -> List:
+        """
+        Main method to generate CoPhy input.
+        生成 CoPhy 输入的主要方法。
+        """
         logging.info("Creating input for CoPhy")
         logging.info("Parameters: " + str(self.parameters))
 
@@ -185,6 +239,7 @@ class CoPhyInputGeneration(SelectionAlgorithm):
         what_if_time = time.time() - time_start
         logging.info(f"What-if time: {what_if_time} s")
         # construct data structures to output later
+        # 构建稍后输出的数据结构
         cophy_dict = {
             "what_if_time": what_if_time,
             "cost_requests": self.cost_evaluation.cost_requests,
@@ -198,10 +253,12 @@ class CoPhyInputGeneration(SelectionAlgorithm):
         }
 
         # store included workload queries
+        # 存储包含的工作负载查询
         for query in workload.queries:
             cophy_dict["queries"].append(query.nr)
 
         # store index sizes and determine index_ids for later use in combinations
+        # 存储索引大小并确定 index_ids 以供稍后在组合中使用
         index_ids = {}
         for i, index in enumerate(sorted(useful_indexes)):
             assert index.estimated_size, "Index size must be set."
@@ -216,6 +273,8 @@ class CoPhyInputGeneration(SelectionAlgorithm):
 
         # store indexes per combination
         # combination 0 := no index
+        # 存储每个组合的索引
+        # 组合 0 := 无索引
         cophy_dict["index_combinations"].append({"combination_id": 0, "index_ids": ""})
         for i, index_combination in enumerate(query_costs_for_index_combination):
             index_id_list = [str(index_ids[index]) for index in index_combination]
@@ -224,8 +283,10 @@ class CoPhyInputGeneration(SelectionAlgorithm):
             )
 
         # store query costs per query and index_combination
+        # 存储每个查询和索引组合的查询成本
         for query in workload.queries:
             # Print cost without indexes
+            # 打印无索引时的成本
             cophy_dict["query_costs"].append(
                 {
                     "query_number": query.nr,
@@ -235,6 +296,7 @@ class CoPhyInputGeneration(SelectionAlgorithm):
             )
             for i, index_combination in enumerate(query_costs_for_index_combination):
                 # query is in dictionary if cost is lower than default
+                # 如果成本低于默认值，则查询在字典中
                 if query in query_costs_for_index_combination[index_combination]:
                     cophy_dict["query_costs"].append(
                         {
@@ -294,6 +356,7 @@ def output_as_ampl(cophy_dict: Dict, file_path: str = None) -> None:
         f'cache_hits: {cophy_dict["cache_hits"]}\n\n'
     )
     # This makes sure this file is treated as data
+    # 确保此文件被视为数据
     handle.write("data;\n")
     handle.write(
         f'set QUERIES := {" ".join(str(q) for q in cophy_dict["queries"])};\n'

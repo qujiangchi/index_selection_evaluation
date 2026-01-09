@@ -1,0 +1,25 @@
+{
+    "database_system": "postgres",
+    "benchmark_name": "tpch",
+    "scale_factor": 0.001,
+    "algorithms": [
+        {
+            "name": "no_index",
+            "parameters": {
+            },
+            "timeout": 300
+        },
+        {
+            "name": "extend",
+            "parameters": {
+                "budget_MB": [10],
+                "max_index_width": 2
+            },
+            "timeout": 300
+        }
+    ],
+    "queries": [
+        1,
+        6
+    ]
+}

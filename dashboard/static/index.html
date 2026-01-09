@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Index Selection Evaluation Dashboard | 索引选择算法评估仪表盘</title>
+    <!-- 引入 Vue 3, ECharts, Tailwind CSS -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .card { background: white; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); padding: 1.5rem; border: 1px solid #e2e8f0; }
+        .chart-container { height: 450px; width: 100%; }
+        .log-console { 
+            background-color: #1e293b; 
+            color: #f1f5f9; 
+            font-family: 'JetBrains Mono', monospace; 
+            font-size: 0.875rem; 
+            height: 400px; 
+            overflow-y: auto; 
+            padding: 1rem; 
+            border-radius: 0.5rem;
+            line-height: 1.5;
+        }
+        .tab-active { border-color: #4f46e5; color: #4f46e5; border-bottom-width: 2px; }
+        [v-cloak] { display: none; }
+    </style>
+</head>
+<body class="text-slate-900">
+    <div id="app" v-cloak class="min-h-screen flex flex-col">
+        <!-- 导航栏 -->
+        <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+            <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-indigo-600 p-2 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        </div>
+                        <span class="text-xl font-bold tracking-tight">Algorithm Eval Pro</span>
+                    </div>
+                    <div class="flex items-center space-x-6">
+                        <!-- 结果文件选择器 -->
+                        <div class="flex items-center bg-slate-100 rounded-full px-4 py-1 border border-slate-200">
+                            <span class="text-xs font-semibold text-slate-500 mr-2">RESULTS:</span>
+                            <select v-model="selectedFile" @change="loadFile" class="bg-transparent text-sm font-medium focus:outline-none cursor-pointer">
+                                <option v-for="file in files" :key="file" :value="file">{{ file }}</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 rounded-full" :class="wsStatus === 'connected' ? 'bg-green-500' : 'bg-red-500'"></div>
+                            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">{{ wsStatus }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="flex-1 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+            <!-- 标签页导航 -->
+            <div class="flex space-x-1 bg-slate-200/50 p-1 rounded-xl w-fit mb-8">
+                <button v-for="tab in tabs" :key="tab.id" @click="currentTab = tab.id" 
+                    :class="['px-6 py-2 rounded-lg text-sm font-semibold transition-all', currentTab === tab.id ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900']">
+                    {{ tab.name }}
+                </button>
+            </div>
+
+            <div v-if="loading" class="flex flex-col items-center justify-center py-20">
+                <div class="animate-spin rounded-full h-12 w-12 border-4 border-indigo-500 border-t-transparent"></div>
+                <p class="mt-4 text-slate-500 font-medium">正在同步数据...</p>
+            </div>
+
+            <div v-else-if="error" class="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center space-x-3">
+                <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                <p class="text-sm font-medium text-red-700">{{ error }}</p>
+            </div>
+
+            <div v-else class="space-y-8">
+                
+                <!-- 1. 运行实验标签页 -->
+                <div v-show="currentTab === 'run'" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- 配置面板 -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="card">
+                            <h2 class="text-lg font-bold mb-6 flex items-center">
+                                <span class="bg-indigo-100 text-indigo-600 p-1.5 rounded-md mr-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                                </span>
+                                实验配置
+                            </h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">基准测试 (Benchmark)</label>
+                                    <select v-model="runConfig.benchmark_name" class="w-full border-slate-200 rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option v-for="b in options.benchmarks" :value="b">{{ b }}</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">数据比例 (Scale Factor)</label>
+                                    <input type="number" v-model="runConfig.scale_factor" step="0.001" class="w-full border-slate-200 rounded-lg text-sm">
+                                </div>
+                                <div class="pt-4 border-t border-slate-100">
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-3">选择算法 (Algorithms)</label>
+                                    <div class="space-y-3">
+                                        <div v-for="algo in options.algorithms" :key="algo.name" class="p-3 border rounded-lg hover:border-indigo-300 transition-colors">
+                                            <label class="flex items-start cursor-pointer">
+                                                <input type="checkbox" v-model="selectedRunAlgos" :value="algo.name" class="mt-1 rounded text-indigo-600 focus:ring-indigo-500">
+                                                <div class="ml-3">
+                                                    <span class="block text-sm font-bold">{{ algo.label }}</span>
+                                                    <span class="block text-xs text-slate-500 mt-1">{{ algo.description }}</span>
+                                                </div>
+                                            </label>
+                                            <!-- 算法参数动态配置 -->
+                                            <div v-if="selectedRunAlgos.includes(algo.name)" class="mt-3 grid grid-cols-2 gap-2 pl-7">
+                                                <div v-for="param in algo.parameters" :key="param.name">
+                                                    <label class="block text-[10px] font-bold text-slate-400 uppercase">{{ param.label }}</label>
+                                                    <input :type="param.type" v-model="algoParams[algo.name][param.name]" class="w-full border-slate-200 rounded p-1 text-xs">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button @click="submitExperiment" :disabled="isRunning || selectedRunAlgos.length === 0" 
+                                    class="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-indigo-200 flex justify-center items-center">
+                                    <svg v-if="isRunning" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                    {{ isRunning ? '实验正在运行...' : '开始运行全量实验' }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 日志面板 -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="card h-full flex flex-col">
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="text-lg font-bold flex items-center">
+                                    <span class="bg-slate-800 text-white p-1.5 rounded-md mr-2">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                    </span>
+                                    实时执行日志 (Real-time Execution Logs)
+                                </h2>
+                                <button @click="clearLogs" class="text-xs font-bold text-slate-400 hover:text-slate-600 uppercase">清除日志</button>
+                            </div>
+                            <div ref="logConsole" class="log-console flex-1">
+                                <div v-for="(log, index) in logs" :key="index" :class="getLogClass(log)">
+                                    {{ log }}
+                                </div>
+                                <div v-if="logs.length === 0" class="text-slate-500 italic opacity-50 flex flex-col items-center justify-center h-full">
+                                    <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                                    等待实验任务启动...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 数据总览标签页 -->
+                <div v-show="currentTab === 'overview'" class="space-y-8">
+                    <!-- 过滤器 -->
+                    <div class="card">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest">算法可见性控制</h3>
+                            <div class="flex space-x-2">
+                                <button @click="selectAllAlgos" class="text-xs font-bold text-indigo-600 hover:underline">全选</button>
+                                <button @click="selectedAlgorithms = []" class="text-xs font-bold text-slate-400 hover:underline">全不选</button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <button v-for="algo in uniqueAlgorithms" :key="algo" 
+                                @click="toggleAlgo(algo)"
+                                :class="['px-4 py-2 rounded-full text-xs font-bold transition-all border', 
+                                    selectedAlgorithms.includes(algo) ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm' : 'bg-white border-slate-200 text-slate-500 opacity-60']">
+                                {{ algo }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- KPI 指标 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="card border-l-4 border-indigo-500">
+                            <dt class="text-xs font-bold text-slate-400 uppercase mb-2">平均查询代价 (Avg Cost)</dt>
+                            <dd class="text-2xl font-black text-slate-900">{{ formatNumber(avgCost) }}</dd>
+                            <div class="mt-2 text-[10px] text-slate-400 font-medium italic">基于当前选中的实验结果</div>
+                        </div>
+                        <div class="card border-l-4 border-emerald-500">
+                            <dt class="text-xs font-bold text-slate-400 uppercase mb-2">平均运行时间 (Avg Runtime)</dt>
+                            <dd class="text-2xl font-black text-slate-900">{{ formatNumber(avgRuntime) }}s</dd>
+                            <div class="mt-2 text-[10px] text-slate-400 font-medium italic">算法自身执行时长</div>
+                        </div>
+                        <div class="card border-l-4 border-amber-500">
+                            <dt class="text-xs font-bold text-slate-400 uppercase mb-2">资源消耗 (Avg Memory)</dt>
+                            <dd class="text-2xl font-black text-slate-900">{{ formatNumber(avgMemory / 1024 / 1024) }} MB</dd>
+                            <div class="mt-2 text-[10px] text-slate-400 font-medium italic">索引创建及内存占用</div>
+                        </div>
+                        <div class="card border-l-4 border-rose-500">
+                            <dt class="text-xs font-bold text-slate-400 uppercase mb-2">推荐索引数 (Avg Indexes)</dt>
+                            <dd class="text-2xl font-black text-slate-900">{{ formatNumber(avgIndexes) }}</dd>
+                            <div class="mt-2 text-[10px] text-slate-400 font-medium italic">算法最终推荐的索引总量</div>
+                        </div>
+                    </div>
+
+                    <!-- 图表区域 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="card">
+                            <h3 class="text-sm font-black text-slate-800 uppercase mb-6 flex items-center">
+                                <span class="w-1 h-4 bg-indigo-500 mr-2 rounded"></span>
+                                代价性能对比 (Cost Performance)
+                            </h3>
+                            <div ref="costChart" class="chart-container"></div>
+                        </div>
+                        <div class="card">
+                            <h3 class="text-sm font-black text-slate-800 uppercase mb-6 flex items-center">
+                                <span class="w-1 h-4 bg-emerald-500 mr-2 rounded"></span>
+                                运行效率对比 (Runtime Analysis)
+                            </h3>
+                            <div ref="runtimeChart" class="chart-container"></div>
+                        </div>
+                        <div class="card lg:col-span-2">
+                            <h3 class="text-sm font-black text-slate-800 uppercase mb-6 flex items-center">
+                                <span class="w-1 h-4 bg-rose-500 mr-2 rounded"></span>
+                                资源效率象限图 (Memory vs Cost)
+                            </h3>
+                            <div ref="scatterChart" class="chart-container"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 查询分析标签页 -->
+                <div v-show="currentTab === 'queries'" class="space-y-8">
+                    <div class="card">
+                        <div class="flex justify-between items-center mb-8">
+                            <h3 class="text-sm font-black text-slate-800 uppercase flex items-center">
+                                <span class="w-1 h-4 bg-indigo-500 mr-2 rounded"></span>
+                                单个查询代价分析 (Per-Query Cost Analysis)
+                            </h3>
+                            <div class="text-[10px] font-bold bg-slate-100 text-slate-500 px-3 py-1 rounded-full">
+                                可使用下方滑块进行缩放查看
+                            </div>
+                        </div>
+                        <div ref="queryChart" class="chart-container" style="height: 600px;"></div>
+                    </div>
+                </div>
+
+                <!-- 4. 显著性分析标签页 -->
+                <div v-show="currentTab === 'compare'" class="max-w-4xl mx-auto space-y-8">
+                    <div class="card overflow-hidden">
+                        <div class="bg-indigo-600 -mx-6 -mt-6 p-6 mb-8">
+                            <h3 class="text-white text-lg font-bold">算法差异显著性分析 (Significance Testing)</h3>
+                            <p class="text-indigo-100 text-xs mt-1">使用独立样本 T 检验 (Independent T-Test) 分析算法间性能差异是否具有统计学意义。</p>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4 mb-10 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <div class="flex-1">
+                                <label class="block text-[10px] font-black text-slate-400 uppercase mb-2">算法 A (基准)</label>
+                                <select v-model="compareAlgo1" class="w-full border-slate-200 rounded-lg text-sm">
+                                    <option v-for="algo in uniqueAlgorithms" :value="algo">{{ algo }}</option>
+                                </select>
+                            </div>
+                            <div class="flex-none pt-6">
+                                <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-black text-xs">VS</div>
+                            </div>
+                            <div class="flex-1">
+                                <label class="block text-[10px] font-black text-slate-400 uppercase mb-2">算法 B (目标)</label>
+                                <select v-model="compareAlgo2" class="w-full border-slate-200 rounded-lg text-sm">
+                                    <option v-for="algo in uniqueAlgorithms" :value="algo">{{ algo }}</option>
+                                </select>
+                            </div>
+                            <div class="flex-none pt-6">
+                                <button @click="runComparison" class="bg-indigo-600 text-white px-8 py-2 rounded-lg font-bold hover:bg-indigo-700 shadow-md transition-all">
+                                    运行分析
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div v-if="comparisonResult" class="space-y-8 animate-in fade-in duration-500">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div class="p-6 rounded-2xl" :class="comparisonResult.significant ? 'bg-emerald-50 border border-emerald-100' : 'bg-slate-50 border border-slate-100'">
+                                    <h4 class="text-xs font-black text-slate-400 uppercase mb-4">P-Value 概率值</h4>
+                                    <div class="flex items-baseline space-x-2">
+                                        <span class="text-4xl font-black" :class="comparisonResult.significant ? 'text-emerald-600' : 'text-slate-600'">
+                                            {{ comparisonResult.p_value?.toExponential(4) }}
+                                        </span>
+                                        <span v-if="comparisonResult.significant" class="text-xs font-bold text-emerald-500">&lt; 0.05</span>
+                                    </div>
+                                    <p class="mt-4 text-sm font-medium" :class="comparisonResult.significant ? 'text-emerald-700' : 'text-slate-500'">
+                                        {{ comparisonResult.significant ? '✓ 差异极显著：拒绝原假设，算法间存在明确性能鸿沟。' : '✕ 差异不显著：无法拒绝原假设，观察到的性能差异可能由随机误差引起。' }}
+                                    </p>
+                                </div>
+                                <div class="p-6 bg-slate-900 rounded-2xl text-white">
+                                    <h4 class="text-xs font-black text-slate-500 uppercase mb-4">平均值对比 (Means)</h4>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <div class="flex justify-between text-[10px] font-bold mb-1 uppercase text-slate-400">
+                                                <span>{{ compareAlgo1 }}</span>
+                                                <span>{{ formatNumber(comparisonResult.mean1) }}</span>
+                                            </div>
+                                            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                                <div class="bg-indigo-500 h-full" :style="{ width: '100%' }"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between text-[10px] font-bold mb-1 uppercase text-slate-400">
+                                                <span>{{ compareAlgo2 }}</span>
+                                                <span>{{ formatNumber(comparisonResult.mean2) }}</span>
+                                            </div>
+                                            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                                <div class="bg-amber-500 h-full" :style="{ width: (comparisonResult.mean2 / comparisonResult.mean1 * 100) + '%' }"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="mt-6 text-xs text-slate-400 italic">
+                                        性能提升率: {{ (((comparisonResult.mean1 - comparisonResult.mean2) / comparisonResult.mean1) * 100).toFixed(2) }}%
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- 页脚 -->
+        <footer class="bg-white border-t border-slate-200 py-6">
+            <div class="max-w-[1400px] mx-auto px-4 text-center text-slate-400 text-xs font-medium">
+                &copy; 2026 Index Selection Evaluation Pro Dashboard | 专业级索引算法评估系统
+            </div>
+        </footer>
+    </div>
+    <!-- 引入主逻辑脚本 -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

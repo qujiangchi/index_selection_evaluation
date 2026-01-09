@@ -6,6 +6,9 @@ import json
 # Example how to run:
 # python3 csv_to_tikz.py list_results_14_queries.csv plot1.tex runtime
 # Options: runtime, cost, algorithmtime
+# 运行示例：
+# python3 csv_to_tikz.py list_results_14_queries.csv plot1.tex runtime
+# 选项：runtime（运行时间）, cost（成本）, algorithmtime（算法时间）
 
 TOP = r"""\documentclass[tikz]{standalone}
 \usepackage{tikz}
@@ -53,6 +56,10 @@ BOT = r"""
 
 
 class Attribute:
+    """
+    Represents an attribute/series in the plot.
+    表示图表中的一个属性/系列。
+    """
     def __init__(self, index, name, yaxis, header=None, switchaxis=False,
                  options=None):
         self.index = index
@@ -70,11 +77,19 @@ class Attribute:
                     self.indexes.append(i)
 
     def append(self, line, x_attr_value):
+        """
+        Appends a data point to the attribute series.
+        将数据点添加到属性系列中。
+        """
         self.x_values.append(x_attr_value)
         value = self.append_workload_runtime(line)
         self.values.append(value)
 
     def append_workload_runtime(self, line):
+        """
+        Calculates the value (runtime, cost, or algorithm time) for the given line.
+        计算给定行的值（运行时间、成本或算法时间）。
+        """
         value = 0
         # ALGOTIME:
         if self.yaxis == 'algorithmtime':
@@ -95,6 +110,10 @@ class Attribute:
         return value
 
     def string(self):
+        """
+        Generates the TikZ string for this attribute.
+        为此属性生成 TikZ 字符串。
+        """
         string = '\\addplot'
         if self.options:
             string += f'[{self.options}]'
@@ -109,6 +128,10 @@ class Attribute:
 
 
 class TikzPlot:
+    """
+    Manages the creation of the TikZ plot file.
+    管理 TikZ 图表文件的创建。
+    """
     def __init__(self, csv_file, plot_name, yaxis, attribute_name=None):
         self.csv_file = csv_file
         self.plot_name = plot_name
@@ -121,6 +144,10 @@ class TikzPlot:
         self.output_string = self.update_tex()
 
     def update_tex(self):
+        """
+        Updates the TeX string with correct Y-axis label and scale.
+        使用正确的 Y 轴标签和比例更新 TeX 字符串。
+        """
         tex_string = self.output_string
         if self.yaxis in ['runtime', 'algorithmtime']:
             tex_string = tex_string.replace('ymode=log,', '')
@@ -131,8 +158,13 @@ class TikzPlot:
                                   yaxis_text[self.yaxis])
 
     def read_file(self):
+        """
+        Reads the CSV file and parses the data into Attribute objects.
+        读取 CSV 文件并将数据解析为 Attribute 对象。
+        """
         with open(self.csv_file, 'r') as file:
             # Replace for json syntax
+            # 替换为 json 语法
             data = file.read().replace("'", '"')
         lines = data.split('\n')
         header = lines[0].split(';')
@@ -158,6 +190,7 @@ class TikzPlot:
                                                     'true').replace('False',
                                                                     'false'))
             # Index size: Bytes to GB
+            # 索引大小：字节转 GB
             value = json.loads(line[10]) / 1000000000
             if self.attribute_name in parameters:
                 value = parameters[self.attribute_name]
@@ -170,6 +203,10 @@ class TikzPlot:
         self.output_string += BOT
 
     def store_tex(self):
+        """
+        Writes the generated TeX string to the output file.
+        将生成的 TeX 字符串写入输出文件。
+        """
         print('store')
         with open(self.plot_name, 'w') as file:
             file.write(self.output_string)

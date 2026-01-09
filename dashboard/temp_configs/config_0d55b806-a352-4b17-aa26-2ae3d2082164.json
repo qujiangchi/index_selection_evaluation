@@ -1,0 +1,14 @@
+{
+    "benchmark_name": "tpch",
+    "scale_factor": 0.001,
+    "database_system": "postgres",
+    "algorithms": [
+        {
+            "name": "auto_admin",
+            "parameters": {
+                "max_indexes": 5,
+                "max_index_width": 2
+            }
+        }
+    ]
+}
