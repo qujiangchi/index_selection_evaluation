@@ -1,0 +1,128 @@
+# what-if time: 0.29457664489746094
+# cost_requests: 524	cache_hits: 231
+
+data;
+set QUERIES := 1 3 6 10;
+param NUMBER_OF_INDEXES := 36;
+param NUMBER_OF_INDEX_COMBINATIONS := 36;
+
+
+param size :=
+1 155648 # ['l_discount']
+2 155648 # ['l_orderkey']
+3 163840 # ['l_quantity']
+4 139264 # ['l_returnflag']
+5 155648 # ['l_shipdate']
+6 32768 # ['o_orderdate']
+7 278528 # ['l_discount', 'l_extendedprice']
+8 229376 # ['l_discount', 'l_linestatus']
+9 245760 # ['l_discount', 'l_orderkey']
+10 253952 # ['l_discount', 'l_quantity']
+11 229376 # ['l_discount', 'l_returnflag']
+12 245760 # ['l_discount', 'l_shipdate']
+13 245760 # ['l_discount', 'l_tax']
+14 245760 # ['l_orderkey', 'l_discount']
+15 278528 # ['l_orderkey', 'l_extendedprice']
+16 229376 # ['l_orderkey', 'l_returnflag']
+17 245760 # ['l_orderkey', 'l_shipdate']
+18 253952 # ['l_quantity', 'l_discount']
+19 253952 # ['l_quantity', 'l_shipdate']
+20 229376 # ['l_returnflag', 'l_discount']
+21 262144 # ['l_returnflag', 'l_extendedprice']
+22 212992 # ['l_returnflag', 'l_linestatus']
+23 229376 # ['l_returnflag', 'l_orderkey']
+24 237568 # ['l_returnflag', 'l_quantity']
+25 229376 # ['l_returnflag', 'l_shipdate']
+26 229376 # ['l_returnflag', 'l_tax']
+27 245760 # ['l_shipdate', 'l_discount']
+28 278528 # ['l_shipdate', 'l_extendedprice']
+29 229376 # ['l_shipdate', 'l_linestatus']
+30 245760 # ['l_shipdate', 'l_orderkey']
+31 253952 # ['l_shipdate', 'l_quantity']
+32 229376 # ['l_shipdate', 'l_returnflag']
+33 245760 # ['l_shipdate', 'l_tax']
+34 57344 # ['o_orderdate', 'o_custkey']
+35 57344 # ['o_orderdate', 'o_orderkey']
+36 57344 # ['o_orderdate', 'o_shippriority']
+;
+
+set indexes_per_combination[0]:= ;
+set indexes_per_combination[1]:= 1;
+set indexes_per_combination[2]:= 21;
+set indexes_per_combination[3]:= 9;
+set indexes_per_combination[4]:= 25;
+set indexes_per_combination[5]:= 17;
+set indexes_per_combination[6]:= 26;
+set indexes_per_combination[7]:= 29;
+set indexes_per_combination[8]:= 27;
+set indexes_per_combination[9]:= 28;
+set indexes_per_combination[10]:= 5;
+set indexes_per_combination[11]:= 33;
+set indexes_per_combination[12]:= 8;
+set indexes_per_combination[13]:= 2;
+set indexes_per_combination[14]:= 7;
+set indexes_per_combination[15]:= 13;
+set indexes_per_combination[16]:= 23;
+set indexes_per_combination[17]:= 14;
+set indexes_per_combination[18]:= 4;
+set indexes_per_combination[19]:= 15;
+set indexes_per_combination[20]:= 6;
+set indexes_per_combination[21]:= 18;
+set indexes_per_combination[22]:= 16;
+set indexes_per_combination[23]:= 35;
+set indexes_per_combination[24]:= 11;
+set indexes_per_combination[25]:= 34;
+set indexes_per_combination[26]:= 3;
+set indexes_per_combination[27]:= 32;
+set indexes_per_combination[28]:= 36;
+set indexes_per_combination[29]:= 30;
+set indexes_per_combination[30]:= 10;
+set indexes_per_combination[31]:= 31;
+set indexes_per_combination[32]:= 12;
+set indexes_per_combination[33]:= 22;
+set indexes_per_combination[34]:= 19;
+set indexes_per_combination[35]:= 20;
+set indexes_per_combination[36]:= 24;
+
+param costs :=
+1 0 395.28
+3 0 276.28
+3 5 195.16
+3 13 192.26
+3 17 200.8
+3 19 203.9
+3 22 199.25
+6 0 248.71
+6 1 191.81
+6 3 203.81
+6 7 163.5
+6 8 153.17
+6 9 167.5
+6 10 155.5
+6 11 163.5
+6 12 199.81
+6 14 207.81
+6 15 203.81
+6 21 225.8
+6 24 199.81
+6 26 237.09
+6 27 163.5
+6 29 163.5
+6 30 187.86
+6 31 154.7
+6 32 180.39
+6 34 217.99
+10 0 261.58
+10 2 248.05
+10 4 244.05
+10 6 244.05
+10 16 244.05
+10 18 236.05
+10 20 244.79
+10 23 244.79
+10 25 244.79
+10 28 244.79
+10 33 244.05
+10 35 244.05
+10 36 248.05
+;

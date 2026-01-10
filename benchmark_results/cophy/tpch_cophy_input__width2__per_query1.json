@@ -1,0 +1,649 @@
+{
+    "what_if_time": 0.29457664489746094,
+    "cost_requests": 524,
+    "cache_hits": 231,
+    "number_of_indexes": 36,
+    "number_of_index_combinations": 36,
+    "queries": [
+        1,
+        3,
+        6,
+        10
+    ],
+    "index_sizes": [
+        {
+            "index_id": 1,
+            "estimated_size": 155648,
+            "column_names": [
+                "l_discount"
+            ]
+        },
+        {
+            "index_id": 2,
+            "estimated_size": 155648,
+            "column_names": [
+                "l_orderkey"
+            ]
+        },
+        {
+            "index_id": 3,
+            "estimated_size": 163840,
+            "column_names": [
+                "l_quantity"
+            ]
+        },
+        {
+            "index_id": 4,
+            "estimated_size": 139264,
+            "column_names": [
+                "l_returnflag"
+            ]
+        },
+        {
+            "index_id": 5,
+            "estimated_size": 155648,
+            "column_names": [
+                "l_shipdate"
+            ]
+        },
+        {
+            "index_id": 6,
+            "estimated_size": 32768,
+            "column_names": [
+                "o_orderdate"
+            ]
+        },
+        {
+            "index_id": 7,
+            "estimated_size": 278528,
+            "column_names": [
+                "l_discount",
+                "l_extendedprice"
+            ]
+        },
+        {
+            "index_id": 8,
+            "estimated_size": 229376,
+            "column_names": [
+                "l_discount",
+                "l_linestatus"
+            ]
+        },
+        {
+            "index_id": 9,
+            "estimated_size": 245760,
+            "column_names": [
+                "l_discount",
+                "l_orderkey"
+            ]
+        },
+        {
+            "index_id": 10,
+            "estimated_size": 253952,
+            "column_names": [
+                "l_discount",
+                "l_quantity"
+            ]
+        },
+        {
+            "index_id": 11,
+            "estimated_size": 229376,
+            "column_names": [
+                "l_discount",
+                "l_returnflag"
+            ]
+        },
+        {
+            "index_id": 12,
+            "estimated_size": 245760,
+            "column_names": [
+                "l_discount",
+                "l_shipdate"
+            ]
+        },
+        {
+            "index_id": 13,
+            "estimated_size": 245760,
+            "column_names": [
+                "l_discount",
+                "l_tax"
+            ]
+        },
+        {
+            "index_id": 14,
+            "estimated_size": 245760,
+            "column_names": [
+                "l_orderkey",
+                "l_discount"
+            ]
+        },
+        {
+            "index_id": 15,
+            "estimated_size": 278528,
+            "column_names": [
+                "l_orderkey",
+                "l_extendedprice"
+            ]
+        },
+        {
+            "index_id": 16,
+            "estimated_size": 229376,
+            "column_names": [
+                "l_orderkey",
+                "l_returnflag"
+            ]
+        },
+        {
+            "index_id": 17,
+            "estimated_size": 245760,
+            "column_names": [
+                "l_orderkey",
+                "l_shipdate"
+            ]
+        },
+        {
+            "index_id": 18,
+            "estimated_size": 253952,
+            "column_names": [
+                "l_quantity",
+                "l_discount"
+            ]
+        },
+        {
+            "index_id": 19,
+            "estimated_size": 253952,
+            "column_names": [
+                "l_quantity",
+                "l_shipdate"
+            ]
+        },
+        {
+            "index_id": 20,
+            "estimated_size": 229376,
+            "column_names": [
+                "l_returnflag",
+                "l_discount"
+            ]
+        },
+        {
+            "index_id": 21,
+            "estimated_size": 262144,
+            "column_names": [
+                "l_returnflag",
+                "l_extendedprice"
+            ]
+        },
+        {
+            "index_id": 22,
+            "estimated_size": 212992,
+            "column_names": [
+                "l_returnflag",
+                "l_linestatus"
+            ]
+        },
+        {
+            "index_id": 23,
+            "estimated_size": 229376,
+            "column_names": [
+                "l_returnflag",
+                "l_orderkey"
+            ]
+        },
+        {
+            "index_id": 24,
+            "estimated_size": 237568,
+            "column_names": [
+                "l_returnflag",
+                "l_quantity"
+            ]
+        },
+        {
+            "index_id": 25,
+            "estimated_size": 229376,
+            "column_names": [
+                "l_returnflag",
+                "l_shipdate"
+            ]
+        },
+        {
+            "index_id": 26,
+            "estimated_size": 229376,
+            "column_names": [
+                "l_returnflag",
+                "l_tax"
+            ]
+        },
+        {
+            "index_id": 27,
+            "estimated_size": 245760,
+            "column_names": [
+                "l_shipdate",
+                "l_discount"
+            ]
+        },
+        {
+            "index_id": 28,
+            "estimated_size": 278528,
+            "column_names": [
+                "l_shipdate",
+                "l_extendedprice"
+            ]
+        },
+        {
+            "index_id": 29,
+            "estimated_size": 229376,
+            "column_names": [
+                "l_shipdate",
+                "l_linestatus"
+            ]
+        },
+        {
+            "index_id": 30,
+            "estimated_size": 245760,
+            "column_names": [
+                "l_shipdate",
+                "l_orderkey"
+            ]
+        },
+        {
+            "index_id": 31,
+            "estimated_size": 253952,
+            "column_names": [
+                "l_shipdate",
+                "l_quantity"
+            ]
+        },
+        {
+            "index_id": 32,
+            "estimated_size": 229376,
+            "column_names": [
+                "l_shipdate",
+                "l_returnflag"
+            ]
+        },
+        {
+            "index_id": 33,
+            "estimated_size": 245760,
+            "column_names": [
+                "l_shipdate",
+                "l_tax"
+            ]
+        },
+        {
+            "index_id": 34,
+            "estimated_size": 57344,
+            "column_names": [
+                "o_orderdate",
+                "o_custkey"
+            ]
+        },
+        {
+            "index_id": 35,
+            "estimated_size": 57344,
+            "column_names": [
+                "o_orderdate",
+                "o_orderkey"
+            ]
+        },
+        {
+            "index_id": 36,
+            "estimated_size": 57344,
+            "column_names": [
+                "o_orderdate",
+                "o_shippriority"
+            ]
+        }
+    ],
+    "index_combinations": [
+        {
+            "combination_id": 0,
+            "index_ids": ""
+        },
+        {
+            "combination_id": 1,
+            "index_ids": "1"
+        },
+        {
+            "combination_id": 2,
+            "index_ids": "21"
+        },
+        {
+            "combination_id": 3,
+            "index_ids": "9"
+        },
+        {
+            "combination_id": 4,
+            "index_ids": "25"
+        },
+        {
+            "combination_id": 5,
+            "index_ids": "17"
+        },
+        {
+            "combination_id": 6,
+            "index_ids": "26"
+        },
+        {
+            "combination_id": 7,
+            "index_ids": "29"
+        },
+        {
+            "combination_id": 8,
+            "index_ids": "27"
+        },
+        {
+            "combination_id": 9,
+            "index_ids": "28"
+        },
+        {
+            "combination_id": 10,
+            "index_ids": "5"
+        },
+        {
+            "combination_id": 11,
+            "index_ids": "33"
+        },
+        {
+            "combination_id": 12,
+            "index_ids": "8"
+        },
+        {
+            "combination_id": 13,
+            "index_ids": "2"
+        },
+        {
+            "combination_id": 14,
+            "index_ids": "7"
+        },
+        {
+            "combination_id": 15,
+            "index_ids": "13"
+        },
+        {
+            "combination_id": 16,
+            "index_ids": "23"
+        },
+        {
+            "combination_id": 17,
+            "index_ids": "14"
+        },
+        {
+            "combination_id": 18,
+            "index_ids": "4"
+        },
+        {
+            "combination_id": 19,
+            "index_ids": "15"
+        },
+        {
+            "combination_id": 20,
+            "index_ids": "6"
+        },
+        {
+            "combination_id": 21,
+            "index_ids": "18"
+        },
+        {
+            "combination_id": 22,
+            "index_ids": "16"
+        },
+        {
+            "combination_id": 23,
+            "index_ids": "35"
+        },
+        {
+            "combination_id": 24,
+            "index_ids": "11"
+        },
+        {
+            "combination_id": 25,
+            "index_ids": "34"
+        },
+        {
+            "combination_id": 26,
+            "index_ids": "3"
+        },
+        {
+            "combination_id": 27,
+            "index_ids": "32"
+        },
+        {
+            "combination_id": 28,
+            "index_ids": "36"
+        },
+        {
+            "combination_id": 29,
+            "index_ids": "30"
+        },
+        {
+            "combination_id": 30,
+            "index_ids": "10"
+        },
+        {
+            "combination_id": 31,
+            "index_ids": "31"
+        },
+        {
+            "combination_id": 32,
+            "index_ids": "12"
+        },
+        {
+            "combination_id": 33,
+            "index_ids": "22"
+        },
+        {
+            "combination_id": 34,
+            "index_ids": "19"
+        },
+        {
+            "combination_id": 35,
+            "index_ids": "20"
+        },
+        {
+            "combination_id": 36,
+            "index_ids": "24"
+        }
+    ],
+    "query_costs": [
+        {
+            "query_number": 1,
+            "combination_id": 0,
+            "costs": 395.28
+        },
+        {
+            "query_number": 3,
+            "combination_id": 0,
+            "costs": 276.28
+        },
+        {
+            "query_number": 3,
+            "combination_id": 5,
+            "costs": 195.16
+        },
+        {
+            "query_number": 3,
+            "combination_id": 13,
+            "costs": 192.26
+        },
+        {
+            "query_number": 3,
+            "combination_id": 17,
+            "costs": 200.8
+        },
+        {
+            "query_number": 3,
+            "combination_id": 19,
+            "costs": 203.9
+        },
+        {
+            "query_number": 3,
+            "combination_id": 22,
+            "costs": 199.25
+        },
+        {
+            "query_number": 6,
+            "combination_id": 0,
+            "costs": 248.71
+        },
+        {
+            "query_number": 6,
+            "combination_id": 1,
+            "costs": 191.81
+        },
+        {
+            "query_number": 6,
+            "combination_id": 3,
+            "costs": 203.81
+        },
+        {
+            "query_number": 6,
+            "combination_id": 7,
+            "costs": 163.5
+        },
+        {
+            "query_number": 6,
+            "combination_id": 8,
+            "costs": 153.17
+        },
+        {
+            "query_number": 6,
+            "combination_id": 9,
+            "costs": 167.5
+        },
+        {
+            "query_number": 6,
+            "combination_id": 10,
+            "costs": 155.5
+        },
+        {
+            "query_number": 6,
+            "combination_id": 11,
+            "costs": 163.5
+        },
+        {
+            "query_number": 6,
+            "combination_id": 12,
+            "costs": 199.81
+        },
+        {
+            "query_number": 6,
+            "combination_id": 14,
+            "costs": 207.81
+        },
+        {
+            "query_number": 6,
+            "combination_id": 15,
+            "costs": 203.81
+        },
+        {
+            "query_number": 6,
+            "combination_id": 21,
+            "costs": 225.8
+        },
+        {
+            "query_number": 6,
+            "combination_id": 24,
+            "costs": 199.81
+        },
+        {
+            "query_number": 6,
+            "combination_id": 26,
+            "costs": 237.09
+        },
+        {
+            "query_number": 6,
+            "combination_id": 27,
+            "costs": 163.5
+        },
+        {
+            "query_number": 6,
+            "combination_id": 29,
+            "costs": 163.5
+        },
+        {
+            "query_number": 6,
+            "combination_id": 30,
+            "costs": 187.86
+        },
+        {
+            "query_number": 6,
+            "combination_id": 31,
+            "costs": 154.7
+        },
+        {
+            "query_number": 6,
+            "combination_id": 32,
+            "costs": 180.39
+        },
+        {
+            "query_number": 6,
+            "combination_id": 34,
+            "costs": 217.99
+        },
+        {
+            "query_number": 10,
+            "combination_id": 0,
+            "costs": 261.58
+        },
+        {
+            "query_number": 10,
+            "combination_id": 2,
+            "costs": 248.05
+        },
+        {
+            "query_number": 10,
+            "combination_id": 4,
+            "costs": 244.05
+        },
+        {
+            "query_number": 10,
+            "combination_id": 6,
+            "costs": 244.05
+        },
+        {
+            "query_number": 10,
+            "combination_id": 16,
+            "costs": 244.05
+        },
+        {
+            "query_number": 10,
+            "combination_id": 18,
+            "costs": 236.05
+        },
+        {
+            "query_number": 10,
+            "combination_id": 20,
+            "costs": 244.79
+        },
+        {
+            "query_number": 10,
+            "combination_id": 23,
+            "costs": 244.79
+        },
+        {
+            "query_number": 10,
+            "combination_id": 25,
+            "costs": 244.79
+        },
+        {
+            "query_number": 10,
+            "combination_id": 28,
+            "costs": 244.79
+        },
+        {
+            "query_number": 10,
+            "combination_id": 33,
+            "costs": 244.05
+        },
+        {
+            "query_number": 10,
+            "combination_id": 35,
+            "costs": 244.05
+        },
+        {
+            "query_number": 10,
+            "combination_id": 36,
+            "costs": 248.05
+        }
+    ]
+}

@@ -12,7 +12,8 @@ createApp({
             { id: 'run', name: '全量实验运行 (Run)' },
             { id: 'overview', name: '数据总览 (Overview)' },
             { id: 'queries', name: '查询分析 (Queries)' },
-            { id: 'compare', name: '显著性分析 (Significance)' }
+            { id: 'compare', name: '显著性分析 (Significance)' },
+            { id: 'visualization', name: '实时可视化 (Visualization)' }
         ];
         const currentTab = ref('run');
         const files = ref([]);
@@ -42,6 +43,8 @@ createApp({
         const runtimeChart = ref(null);
         const scatterChart = ref(null);
         const queryChart = ref(null);
+        const anytimeChart = ref(null);
+        const anytimeData = ref([]);
         let charts = {};
 
         // --- 1. WebSocket 日志管理 ---
@@ -64,6 +67,28 @@ createApp({
                         logConsole.value.scrollTop = logConsole.value.scrollHeight;
                     }
                 });
+
+                try {
+                    const txt = event.data || '';
+                    if (txt.startsWith('STDOUT:')) {
+                        const payload = txt.replace('STDOUT:', '').trim();
+                        if (payload.startsWith('{')) {
+                            const msg = JSON.parse(payload);
+                            if (msg.event === 'anytime_progress') {
+                                anytimeData.value.push([msg.elapsed, msg.best_cost]);
+                                charts.anytime?.setOption({
+                                    tooltip: { trigger: 'axis' },
+                                    xAxis: { type: 'value', name: 'Elapsed (s)' },
+                                    yAxis: { type: 'value', name: 'Best Cost' },
+                                    series: [{ type: 'line', smooth: true, data: anytimeData.value, name: 'Anytime Best Cost', itemStyle: { color: '#4f46e5' } }]
+                                });
+                            }
+                            if (msg.event === 'anytime_seed_done') {
+                                // 可根据需要处理种子完成事件
+                            }
+                        }
+                    }
+                } catch (e) {}
                 
                 // 检测实验是否结束
                 if (event.data.includes("SUCCESS:") || event.data.includes("ERROR:")) {
@@ -211,6 +236,7 @@ createApp({
             if (runtimeChart.value) charts.runtime = echarts.init(runtimeChart.value);
             if (scatterChart.value) charts.scatter = echarts.init(scatterChart.value);
             if (queryChart.value) charts.query = echarts.init(queryChart.value);
+            if (anytimeChart.value) charts.anytime = echarts.init(anytimeChart.value);
         };
 
         const updateCharts = () => {
@@ -345,7 +371,7 @@ createApp({
             options, runConfig, selectedRunAlgos, algoParams, isRunning, logs, logConsole, wsStatus, submitExperiment, clearLogs, getLogClass,
             loading, error, uniqueAlgorithms, selectedAlgorithms, toggleAlgo, selectAllAlgos,
             avgCost, avgRuntime, avgMemory, avgIndexes,
-            costChart, runtimeChart, scatterChart, queryChart,
+            costChart, runtimeChart, scatterChart, queryChart, anytimeChart,
             compareAlgo1, compareAlgo2, comparisonResult, runComparison,
             formatNumber
         };

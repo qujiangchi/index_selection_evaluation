@@ -2,6 +2,7 @@ import itertools
 import logging
 import math
 import time
+import json
 
 from selection.candidate_generation import (
     candidates_per_query,
@@ -134,6 +135,7 @@ class AnytimeAlgorithm(SelectionAlgorithm):
         candidates = filtered_candidates
 
         start_time = time.time()
+        self._progress_start_time = start_time
         best_configuration = (None, None)
         
         # 6. Iterate over seeds to find the best configuration
@@ -175,6 +177,21 @@ class AnytimeAlgorithm(SelectionAlgorithm):
                 logging.debug(
                     f"Current best: {best_configuration[1]} after {consumed_time}s."
                 )
+
+            try:
+                print(
+                    json.dumps(
+                        {
+                            "event": "anytime_seed_done",
+                            "seed_index": i + 1,
+                            "elapsed": round(consumed_time, 3),
+                            "best_cost": best_configuration[1],
+                            "indexes": len(best_configuration[0]) if best_configuration[0] else 0,
+                        }
+                    )
+                )
+            except Exception:
+                pass
 
         indexes = best_configuration[0]
         return list(indexes)
@@ -258,6 +275,20 @@ class AnytimeAlgorithm(SelectionAlgorithm):
             current_costs = best_index[1]
 
             logging.debug(f"Additional best index found: {best_index}")
+
+            try:
+                print(
+                    json.dumps(
+                        {
+                            "event": "anytime_progress",
+                            "elapsed": round(time.time() - getattr(self, "_progress_start_time", time.time()), 3),
+                            "best_cost": current_costs,
+                            "indexes": len(current_indexes),
+                        }
+                    )
+                )
+            except Exception:
+                pass
 
             return self.enumerate_greedy(
                 workload,

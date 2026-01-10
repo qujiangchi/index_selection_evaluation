@@ -13,6 +13,7 @@ from selection.algorithms.dexter_algorithm import DexterAlgorithm
 from selection.algorithms.drop_heuristic_algorithm import DropHeuristicAlgorithm
 from selection.algorithms.extend_algorithm import ExtendAlgorithm
 from selection.algorithms.relaxation_algorithm import RelaxationAlgorithm
+from selection.algorithms.reinforcement_learning_algorithm import ReinforcementLearningAlgorithm
 from selection.benchmark import Benchmark
 from selection.dbms.hana_dbms import HanaDatabaseConnector
 from selection.dbms.postgres_dbms import PostgresDatabaseConnector
@@ -31,6 +32,7 @@ ALGORITHMS = {
     "drop": DropHeuristicAlgorithm,
     "extend": ExtendAlgorithm,
     "relaxation": RelaxationAlgorithm,
+    "reinforcement_learning": ReinforcementLearningAlgorithm,
     "no_index": NoIndexAlgorithm,
     "all_indexes": AllIndexesAlgorithm,
 }

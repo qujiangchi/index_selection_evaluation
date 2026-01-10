@@ -162,6 +162,20 @@ async def get_options():
                     {"name": "budget_MB", "type": "number", "default": 500, "label": "Budget (MB)"},
                     {"name": "max_runtime_minutes", "type": "number", "default": 10, "label": "Max Runtime (min)"}
                 ]
+            },
+            {
+                "name": "reinforcement_learning",
+                "label": "Reinforcement Learning (DQN)",
+                "description": "Deep Q-Network algorithm that learns optimal index configurations through training.",
+                "parameters": [
+                    {"name": "budget_MB", "type": "number", "default": 500, "label": "Budget (MB)"},
+                    {"name": "max_indexes", "type": "number", "default": 15, "label": "Max Indexes"},
+                    {"name": "max_index_width", "type": "number", "default": 2, "label": "Max Index Width"},
+                    {"name": "dqn_learning_rate", "type": "number", "default": 0.001, "label": "DQN Learning Rate"},
+                    {"name": "dqn_gamma", "type": "number", "default": 0.99, "label": "DQN Gamma"},
+                    {"name": "dqn_epsilon", "type": "number", "default": 1.0, "label": "DQN Epsilon"},
+                    {"name": "dqn_episodes", "type": "number", "default": 100, "label": "DQN Episodes"}
+                ]
             }
         ]
     }
